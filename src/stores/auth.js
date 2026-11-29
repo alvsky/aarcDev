@@ -4,6 +4,8 @@ import { i18n } from 'src/boot/i18n'
 import { clearAll } from 'src/utils/persistence'
 import { clearImageCache } from 'src/utils/imageCache'
 
+let initPromise = null
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
@@ -30,6 +32,13 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
+    // Jednom po pokretanju aplikacije — zovu je i router guard i App.vue, a
+    // svaki poziv je dosad registrirao još jedan onAuthStateChange slušatelj.
+    init() {
+      if (!initPromise) initPromise = this._init()
+      return initPromise
+    },
+
     // Bilježi otvaranje easter egga (easter_egg_opens, 20261115100000) —
     // brojač i zadnje vrijeme. Ne čeka se i ne baca: zabava ne smije ovisiti
     // o mreži, a neuspjeh se samo zapiše u konzolu.
@@ -39,12 +48,19 @@ export const useAuthStore = defineStore('auth', {
       if (error) console.error('[easter-egg] record failed:', error)
     },
 
-    async init() {
+    async _init() {
+      const t0 = performance.now()
       const {
         data: { session },
+        error,
       } = await supabase.auth.getSession()
-      this.user = session?.user ?? null
-      if (this.user) await this.fetchProfile()
+      console.log('[auth] getSession', Math.round(performance.now() - t0), 'ms', error ?? '')
+      // Mrežna greška pri osvježavanju tokena ne smije odjaviti korisnika kojeg
+      // je router već pustio iz keša (cachedSessionUser) — tada ostavi kako jest.
+      if (session) this.user = session.user
+      else if (!error) this.user = null
+      // Profil se ne čeka: prvi prikaz ne smije visjeti na mreži.
+      if (this.user) this.fetchProfile()
       this.applyLang(this.lang)
       this.applyDarkMode()
       this.applyFontSize()

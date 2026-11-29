@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from 'src/stores/auth'
+import { cachedSessionUser } from 'src/boot/supabase'
+
+const INIT_WAIT_MS = 3000
 
 const routes = [
   {
@@ -88,7 +91,24 @@ router.beforeEach(async (to) => {
 
   const auth = useAuthStore()
   if (auth.user === null && !to.meta.public) {
-    await auth.init()
+    // Prvi prikaz ne čeka mrežu dulje od INIT_WAIT_MS — inače zaglavljen
+    // zahtjev u getSession ostavi bijeli ekran do gašenja aplikacije (iOS,
+    // 2026-11-29). Nakon toga odluči prema sesiji spremljenoj na uređaju;
+    // auth.init() u pozadini svejedno završi i ispravi stanje.
+    const ready = await Promise.race([
+      auth.init().then(() => true),
+      new Promise((resolve) => setTimeout(() => resolve(false), INIT_WAIT_MS)),
+    ])
+    if (!ready) {
+      const cached = cachedSessionUser()
+      console.warn(
+        '[auth] init still pending after',
+        INIT_WAIT_MS,
+        'ms — cached session:',
+        !!cached,
+      )
+      if (cached && auth.user === null) auth.user = cached
+    }
   }
   if (!auth.user && !to.meta.public) return '/login'
   // redirect čuva /invite/:token kroz prijavu/registraciju umjesto da uvijek

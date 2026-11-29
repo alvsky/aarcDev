@@ -4,7 +4,43 @@ import { boot } from 'quasar/wrappers'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
+// fetch bez gornje granice može visjeti zauvijek (iOS: zahtjev zaglavljen pri
+// povratku iz pozadine ili na slaboj vezi). Kad se to dogodi u getSession pri
+// pokretanju, router nikad ne završi prvu navigaciju → bijeli ekran do gašenja
+// aplikacije (2026-11-29). Ovo prekine svaki Supabase HTTP zahtjev nakon
+// FETCH_TIMEOUT_MS; dovoljno dugo i za upload komprimirane slike na sporoj vezi.
+// Realtime ide preko WebSocketa i ovo ga ne dira.
+const FETCH_TIMEOUT_MS = 45000
+
+function fetchWithTimeout(input, init = {}) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
+  // Signal koji je supabase-js sam proslijedio i dalje vrijedi.
+  const outer = init.signal
+  if (outer) {
+    if (outer.aborted) controller.abort()
+    else outer.addEventListener('abort', () => controller.abort(), { once: true })
+  }
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer))
+}
+
+// Isti ključ koji supabase-js sam izvodi (sb-<project ref>-auth-token) — NE
+// prosljeđuje se kao opcija (promjena ključa bi odjavila sve), samo se čita.
+const SESSION_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`
+
+// Korisnik iz sesije spremljene na uređaju, bez mreže. Rezerva kad provjera
+// sesije pri pokretanju kasni (router/index.js) — server potvrdi kasnije.
+export function cachedSessionUser() {
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY)
+    return raw ? (JSON.parse(raw)?.user ?? null) : null
+  } catch {
+    return null
+  }
+}
+
 export const supabase = createClient(supabaseUrl, supabaseKey, {
+  global: { fetch: fetchWithTimeout },
   auth: {
     persistSession: true,
     autoRefreshToken: true,
