@@ -19,6 +19,67 @@
     <link rel="icon" type="image/ico" href="favicon.ico" />
   </head>
   <body>
+    <!-- Ekran za učitavanje dok Vue/router ne krenu (miče ga App.vue kad je
+         router.isReady). Umjesto praznog bijelog ekrana (iOS, 2026-12-01):
+         tester vidi je li HTML uopće učitan, a nakon 10 s dobije gumb za
+         ponovno učitavanje. Istek se zapiše u lokalni red i pošalje u
+         client_logs pri sljedećem uspješnom pokretanju (useDiagnosticsStore). -->
+    <div
+      id="boot-splash"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #011c3a;
+        color: #fff;
+        font-family: -apple-system, system-ui, sans-serif;
+        text-align: center;
+        padding: 24px;
+      "
+    >
+      <img src="/logos/aarc_t_225-75.png" alt="aarc" style="width: 150px; height: auto" />
+      <div id="boot-splash-text" style="opacity: 0.7; font-size: 14px">Učitavanje…</div>
+      <button
+        id="boot-splash-reload"
+        type="button"
+        style="
+          display: none;
+          padding: 10px 20px;
+          border: 0;
+          border-radius: 8px;
+          background: #00d1ff;
+          color: #011c3a;
+          font-size: 15px;
+          font-weight: 600;
+        "
+        onclick="location.reload()"
+      >
+        Ponovno učitaj
+      </button>
+    </div>
+    <script>
+      window.__aarcBootStart = Date.now()
+      window.__aarcSplashTimer = setTimeout(function () {
+        var t = document.getElementById('boot-splash-text')
+        var b = document.getElementById('boot-splash-reload')
+        if (t) t.textContent = 'Učitavanje traje predugo.'
+        if (b) b.style.display = 'block'
+        try {
+          var q = JSON.parse(localStorage.getItem('aarc:diagQueue') || '[]')
+          q.push({
+            event: 'splash_timeout',
+            route: location.pathname,
+            details: { at: new Date().toISOString() },
+          })
+          localStorage.setItem('aarc:diagQueue', JSON.stringify(q.slice(-50)))
+        } catch (e) {}
+      }, 10000)
+    </script>
     <!-- quasar:entry-point -->
   </body>
 </html>

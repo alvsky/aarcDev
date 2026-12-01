@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from 'src/stores/auth'
 import { cachedSessionUser } from 'src/boot/supabase'
+import { useDiagnosticsStore } from 'src/stores/diagnostics'
 
 const INIT_WAIT_MS = 3000
 
@@ -107,6 +108,7 @@ router.beforeEach(async (to) => {
         'ms — cached session:',
         !!cached,
       )
+      useDiagnosticsStore().log('auth_init_slow', { waitedMs: INIT_WAIT_MS, cached: !!cached })
       if (cached && auth.user === null) auth.user = cached
     }
   }

@@ -4,6 +4,8 @@ import { i18n } from 'src/boot/i18n'
 import { clearAll } from 'src/utils/persistence'
 import { clearImageCache } from 'src/utils/imageCache'
 
+import { useDiagnosticsStore } from './diagnostics'
+
 let initPromise = null
 
 export const useAuthStore = defineStore('auth', {
@@ -55,6 +57,11 @@ export const useAuthStore = defineStore('auth', {
         error,
       } = await supabase.auth.getSession()
       console.log('[auth] getSession', Math.round(performance.now() - t0), 'ms', error ?? '')
+      useDiagnosticsStore().log('auth_get_session', {
+        ms: Math.round(performance.now() - t0),
+        error: error?.message ?? null,
+        hasSession: !!session,
+      })
       // Mrežna greška pri osvježavanju tokena ne smije odjaviti korisnika kojeg
       // je router već pustio iz keša (cachedSessionUser) — tada ostavi kako jest.
       if (session) this.user = session.user

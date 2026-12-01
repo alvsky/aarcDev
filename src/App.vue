@@ -15,6 +15,8 @@ import { useBadge } from 'src/composables/useBadge'
 import { usePush } from 'src/composables/usePush'
 import { useNetwork } from 'src/composables/useNetwork'
 import { usePrivacyScreen } from 'src/composables/usePrivacyScreen'
+import { useRouter } from 'vue-router'
+import { useDiagnosticsStore } from 'src/stores/diagnostics'
 
 const { clearBadge, requestPermission, setBadge } = useBadge()
 const { init, registerPendingToken } = usePush()
@@ -26,6 +28,33 @@ const chatStore = useChatStore()
 const featureFlagsStore = useFeatureFlagsStore()
 const $q = useQuasar()
 const { t } = useI18n()
+const router = useRouter()
+const diagnostics = useDiagnosticsStore()
+
+// --- Dijagnostika pokretanja (bijeli ekran na iOS-u, 2026-12-01) -----------
+// Sve ide u client_logs; vidi se samo u dashboardu. Mjeri se od trenutka kad
+// je index.html počeo (window.__aarcBootStart).
+const sinceBoot = () => Date.now() - (window.__aarcBootStart ?? Date.now())
+// 'reload' = web prikaz je ponovno učitan (npr. iOS ga je ugasio u pozadini pa
+// ga je Capacitor podigao), 'navigate' = obično pokretanje.
+const navType = performance.getEntriesByType?.('navigation')?.[0]?.type ?? 'unknown'
+diagnostics.log('boot', { navType, userAgent: navigator.userAgent })
+diagnostics.flushQueue()
+
+window.addEventListener('error', (e) =>
+  diagnostics.log('js_error', { message: String(e.message), source: e.filename, line: e.lineno }),
+)
+window.addEventListener('unhandledrejection', (e) =>
+  diagnostics.log('unhandled_rejection', { message: String(e.reason?.message ?? e.reason) }),
+)
+
+// Ekran za učitavanje iz index.html nestaje tek kad router završi prvu
+// navigaciju — upravo to je korak koji je visio kad je ekran ostajao bijel.
+router.isReady().then(() => {
+  clearTimeout(window.__aarcSplashTimer)
+  document.getElementById('boot-splash')?.remove()
+  diagnostics.log('router_ready', { ms: sinceBoot() })
+})
 
 // Netko je snimio zaslon moje nestajuće poruke — obavijest dok je app otvoren
 // (push stiže i kad nije, preko push-on-message).
@@ -75,6 +104,9 @@ onMounted(async () => {
   if (Capacitor.isNativePlatform()) {
     const { App: CapApp } = await import('@capacitor/app')
     CapApp.addListener('appStateChange', async ({ isActive }) => {
+      diagnostics.log(isActive ? 'resume' : 'background', {
+        visibility: document.visibilityState,
+      })
       if (isActive) {
         await clearBadge()
         if (authStore.user) {
