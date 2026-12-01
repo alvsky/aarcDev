@@ -55,7 +55,8 @@ async function getFirebaseAccessToken(serviceAccount: any): Promise<string> {
   })
 
   const tokenData = await tokenResponse.json()
-  console.log('Token response:', JSON.stringify(tokenData))
+  // Ne logirati tokenData: sadrži access_token kojim se sat vremena smiju slati
+  // pushevi u ime aplikacije (bio je u logovima do 2026-12-01).
 
   if (!tokenData.access_token) {
     throw new Error(`Failed to get access token: ${JSON.stringify(tokenData)}`)
@@ -174,9 +175,9 @@ async function sendPushToUsers(
   )
 
   for (const { user_id, token, platform } of tokens) {
-    console.log('Sending to platform:', platform)
-
     const badge = badgeCounts.get(user_id) ?? 1
+    // badge u logu: 0 znači da iOS bedž MIČE umjesto da ga pokaže.
+    console.log('Sending to platform:', platform, '| badge:', badge, '| badgeOnly:', badgeOnly, '| token:', token.slice(0, 12))
 
     if (badgeOnly) {
       // Bez `notification` bloka: FCM tada ne prikazuje ništa sam.
@@ -196,7 +197,7 @@ async function sendPushToUsers(
       if (platform === 'android') {
         message.android = { priority: 'normal' }
       }
-      await sendFcm(fcmProjectId, accessToken, message)
+      await sendFcm(supabase, fcmProjectId, accessToken, message)
       continue
     }
 
@@ -226,11 +227,11 @@ async function sendPushToUsers(
       }
     }
 
-    await sendFcm(fcmProjectId, accessToken, message)
+    await sendFcm(supabase, fcmProjectId, accessToken, message)
   }
 }
 
-async function sendFcm(fcmProjectId: string, accessToken: string, message: any) {
+async function sendFcm(supabase: any, fcmProjectId: string, accessToken: string, message: any) {
   const fcmResponse = await fetch(
     `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`,
     {
@@ -245,6 +246,16 @@ async function sendFcm(fcmProjectId: string, accessToken: string, message: any) 
 
   const fcmResult = await fcmResponse.json()
   console.log('FCM v1 result:', JSON.stringify(fcmResult))
+
+  // Token stare instalacije (UNREGISTERED / APNs 410) više nikad neće
+  // proraditi — briše se, da se svaki push ne šalje i na desetak mrtvih tokena.
+  const unregistered = fcmResult?.error?.details?.some(
+    (d: any) => d?.errorCode === 'UNREGISTERED'
+  )
+  if (unregistered) {
+    const { error } = await supabase.from('push_tokens').delete().eq('token', message.token)
+    console.log('Removed unregistered token:', message.token.slice(0, 12), error ?? '')
+  }
 }
 
 serve(async (req) => {
