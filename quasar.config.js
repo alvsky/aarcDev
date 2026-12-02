@@ -86,6 +86,14 @@ export default defineConfig((ctx) => {
         ],
       ],
       extendViteConf(viteConf) {
+        // Quasar u capacitor načinu prisilno stavlja publicPath '' (relativne
+        // putanje ./assets/…), što ne radi uz history router: kad iOS ugasi web
+        // prikaz u pozadini pa ga Capacitor ponovno učita na dubokoj adresi
+        // (capacitor://localhost/project/…), ./assets/index.js postane
+        // /project/…/assets/index.js i ne postoji → aplikacija nikad ne krene
+        // (bijeli ekran do gašenja; 2026-12-02 viđeno kao "Učitavanje…" sa
+        // slomljenim logom na iPhoneu 13). Apsolutni base rješava sve dubine.
+        if (ctx.mode.capacitor) viteConf.base = '/'
         viteConf.resolve = viteConf.resolve || {}
         viteConf.resolve.alias = {
           ...viteConf.resolve.alias,
