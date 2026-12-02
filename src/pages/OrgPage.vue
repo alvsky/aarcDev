@@ -332,11 +332,17 @@ const org = computed(() => orgsStore.current)
 // Skriveni prekidač za nestajuće poruke OVE organizacije — 9 klikova na naziv
 // u roku od 2s. Skriven dok ne odlučimo otvoriti postavku svima; tiho ne radi
 // ništa za ne-admine (RLS organizations_update bi svejedno odbio pisanje).
+//
+// ⏸ PRIVREMENO ISKLJUČENO (2026-12-02, build 62): nestajuće poruke su
+// ugašene svim organizacijama (migracija 20261202100000) i prekidač se ne
+// otvara. Ponovno uključivanje: DISAPPEARING_TOGGLE_ENABLED = true.
+const DISAPPEARING_TOGGLE_ENABLED = false
 const TAPS_REQUIRED = 9
 let orgTapCount = 0
 let orgTapTimer = null
 
 function onOrgNameTap() {
+  if (!DISAPPEARING_TOGGLE_ENABLED) return
   if (!orgsStore.isAdmin || !org.value) return
   orgTapCount++
   clearTimeout(orgTapTimer)

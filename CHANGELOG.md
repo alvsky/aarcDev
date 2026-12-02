@@ -9,6 +9,19 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
+## v1.0 (build 62) — 2026-12-02
+
+- Poruke se sad mogu kopirati: dugi pritisak (ili desni klik) → "Kopiraj" za cijelu poruku, ili "Odaberi tekst" za samo dio.
+- Uređivanje poruke otvara se u većem prozoru, pa se i duge poruke lako uređuju; Enter sad dodaje novi red, a sprema se gumbom.
+- Obavijesti o novim porukama u chatu su tiše: na iPhoneu se samo poveća broj na ikoni, bez zvuka i bannera. Nove ideje, bugovi i zadaci i dalje stižu s obaviješću.
+- Pozivnice u organizaciju sad rade i kad treba potvrditi e-mail: nakon potvrde i prijave pozvana osoba automatski ulazi u organizaciju. Link pozivnice kopiran iz aplikacije sad je ispravan.
+- U popisu članova projekta vidi se stvarna uloga u organizaciji (npr. admin ili gost).
+- Nova reakcija: 😎.
+- Popravljena čitljivost u tamnoj temi: citirana poruka pri odgovaranju i gumb "Odustani" u dijalozima; logo na stranici "O aplikaciji" vidi se i u svijetloj temi.
+- iPhone: popravljen pad aplikacije pri pokretanju na iOS-u 27, a umjesto praznog bijelog ekrana pri pokretanju sad se prikazuje ekran za učitavanje s gumbom za ponovno učitavanje.
+
+---
+
 ## v1.0 (build 39) — 2026-09-22
 
 - U chatu sad možeš zalijepiti, povući ili odabrati više slika odjednom —
