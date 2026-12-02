@@ -9,6 +9,12 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
+## v1.0 (build 63) — 2026-12-02
+
+- iPhone: popravljeno zapinjanje pri povratku u aplikaciju nakon dužeg vremena — aplikacija je znala ostati na bijelom ekranu ili na "Učitavanje…" dok se ne bi ugasila i ponovno pokrenula.
+
+---
+
 ## v1.0 (build 62) — 2026-12-02
 
 - Poruke se sad mogu kopirati: dugi pritisak (ili desni klik) → "Kopiraj" za cijelu poruku, ili "Odaberi tekst" za samo dio.
