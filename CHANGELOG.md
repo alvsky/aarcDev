@@ -9,6 +9,12 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
+## v1.0 (build 64) — 2026-12-13
+
+- Chat je privremeno isključen: kartica "Chat" i razgovori uz ideje, bugove i zadatke trenutno se ne mogu otvoriti. Poruke nisu obrisane i vratit će se kad se chat ponovno uključi.
+
+---
+
 ## v1.0 (build 63) — 2026-12-02
 
 - iPhone: popravljeno zapinjanje pri povratku u aplikaciju nakon dužeg vremena — aplikacija je znala ostati na bijelom ekranu ili na "Učitavanje…" dok se ne bi ugasila i ponovno pokrenula.
