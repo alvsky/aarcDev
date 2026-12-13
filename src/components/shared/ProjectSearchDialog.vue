@@ -15,6 +15,7 @@
           <template #prepend><q-icon name="search" size="18px" /></template>
         </q-input>
         <q-checkbox
+          v-if="CHAT_ENABLED"
           v-model="includeMessages"
           dense
           size="sm"
@@ -99,6 +100,7 @@ import { useItemsStore } from 'src/stores/items'
 import { useChatStore } from 'src/stores/chat'
 import { normalizeSearch } from 'src/utils/text'
 import { tabForItem } from 'src/utils/itemTabs'
+import { CHAT_ENABLED } from 'src/utils/features'
 import UserAvatar from './UserAvatar.vue'
 
 const props = defineProps({

@@ -110,6 +110,7 @@ import { useConfirmDialog } from 'src/composables/useConfirmDialog'
 import ItemCard from './ItemCard.vue'
 import ItemDialog from './ItemDialog.vue'
 import ThreadDialog from 'src/components/chat/ThreadDialog.vue'
+import { CHAT_ENABLED } from 'src/utils/features'
 
 const props = defineProps({
   projectId: { type: String, required: true },
@@ -207,6 +208,7 @@ function openDialog(item = null) {
 }
 
 async function openThread(item) {
+  if (!CHAT_ENABLED) return
   threadItem.value = item
   threadOpen.value = true
   await chatStore.fetchMessages({ projectId: props.projectId, itemId: item.id })

@@ -12,7 +12,7 @@
       </template>
       <template v-if="!notFound" #tabs>
         <q-tabs v-model="tab" align="justify" dense indicator-color="white" active-color="white">
-          <q-tab name="chat" icon="forum">
+          <q-tab v-if="CHAT_ENABLED" name="chat" icon="forum">
             <div class="row items-center q-gutter-xs">
               <span>{{ $t('nav.chat') }}</span>
               <q-badge v-if="chatUnread > 0" color="negative" floating rounded>
@@ -65,7 +65,7 @@
       </q-page>
 
       <q-tab-panels v-else v-model="tab" animated keep-alive>
-        <q-tab-panel name="chat" class="q-pa-none">
+        <q-tab-panel v-if="CHAT_ENABLED" name="chat" class="q-pa-none">
           <ChatPage :project-id="projectId" />
         </q-tab-panel>
         <q-tab-panel name="ideas" class="q-pa-none">
@@ -100,6 +100,7 @@ import IdeasPage from './IdeasPage.vue'
 import BugsPage from './BugsPage.vue'
 import TbiPage from './TbiPage.vue'
 import ChatPage from './ChatPage.vue'
+import { CHAT_ENABLED } from 'src/utils/features'
 import MemberDialog from 'src/components/shared/MemberDialog.vue'
 import ProjectSearchDialog from 'src/components/shared/ProjectSearchDialog.vue'
 import AppHeader from 'src/components/shared/AppHeader.vue'
@@ -113,7 +114,12 @@ const projectId = route.params.id
 // tab preživi refresh/dijeljeni link. Postavljanje ide kroz router.replace
 // (ne push) da svaki dodir taba ne buši povijest natrag-gumba.
 const tab = computed({
-  get: () => route.params.tab || 'chat',
+  // Dok je chat isključen (src/utils/features.js), i zadani tab i svaki link na
+  // chat (stari push, pretraga) završavaju na Idejama.
+  get: () => {
+    const t = route.params.tab || (CHAT_ENABLED ? 'chat' : 'ideas')
+    return !CHAT_ENABLED && t === 'chat' ? 'ideas' : t
+  },
   set: (newTab) => {
     if (newTab === tab.value) return
     // Ručna promjena taba svjesno odbacuje query (item/channel deep-link) —

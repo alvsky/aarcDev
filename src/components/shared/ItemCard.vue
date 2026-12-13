@@ -67,6 +67,7 @@
       <q-item-section side>
         <div class="row items-center q-gutter-xs">
           <q-btn
+            v-if="CHAT_ENABLED"
             flat
             round
             dense
@@ -80,7 +81,7 @@
             </q-badge>
           </q-btn>
           <div
-            v-if="item.message_count > 0"
+            v-if="CHAT_ENABLED && item.message_count > 0"
             class="text-caption"
             style="color: var(--aarc-muted); font-size: 10px"
           >
@@ -243,6 +244,7 @@ import { useAuthStore } from 'src/stores/auth'
 import { useNotificationsStore } from 'src/stores/notifications'
 import { useFormatDate } from 'src/composables/useFormatDate'
 import ChatImage from 'src/components/chat/ChatImage.vue'
+import { CHAT_ENABLED } from 'src/utils/features'
 
 const props = defineProps({
   item: { type: Object, required: true },
