@@ -219,6 +219,12 @@ export default {
     reopen: 'Reopen',
     acceptedBy: 'Accepted by',
     rejectedBy: 'Rejected by',
+    completedBy: 'Completed by',
+    resolutionDone: 'How it was resolved',
+    resolutionRejected: 'Why it was rejected',
+    resolutionDoneTitle: 'How was it resolved?',
+    resolutionRejectedTitle: 'Why was it rejected?',
+    resolutionHint: 'Optional — a short note shown on the card.',
     watch: 'Watch',
     unwatch: 'Stop watching',
     // Deliberately does not promise notifications — the marker is visual only for now.

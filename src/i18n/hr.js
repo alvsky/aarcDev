@@ -220,6 +220,12 @@ export default {
     reopen: 'Vrati u razmatranje',
     acceptedBy: 'Prihvatio',
     rejectedBy: 'Odbio',
+    completedBy: 'Riješio',
+    resolutionDone: 'Kako je riješeno',
+    resolutionRejected: 'Zašto je odbijeno',
+    resolutionDoneTitle: 'Kako je riješeno?',
+    resolutionRejectedTitle: 'Zašto je odbijeno?',
+    resolutionHint: 'Neobavezno — kratka bilješka vidjet će se na kartici.',
     watch: 'Prati',
     unwatch: 'Prestani pratiti',
     // Namjerno ne obećava obavijesti — oznaka je zasad samo vizualna.

@@ -109,6 +109,12 @@ one column, two meanings. Split into explicit pairs:
 | `rejected_by` / `rejected_at`   | who decided against it                                  |
 | `completed_by` / `completed_at` | who closed it out                                       |
 
+`resolution_note` (2026-12-17) is an optional short "how it was resolved / why it was
+rejected" note, asked for when an item moves to `done` or `rejected` (`markDone(id, note)`,
+`reject(id, note)`) and cleared by `reopen` / `markUndone`. Added while chat is disabled, since
+the item thread was the only place to say that. The card shows who closed it and when
+(`completed_profile` / `rejected_profile`, joined client-side like every profile).
+
 `priority` (`low`/`med`/`high`) now applies to every kind, not only bugs.
 
 ## Per-user state

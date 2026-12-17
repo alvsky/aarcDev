@@ -106,6 +106,22 @@
           <div class="text-body2 multiline-text">{{ item.steps }}</div>
         </div>
 
+        <!-- Kako je riješeno / zašto je odbijeno — upisano pri zatvaranju
+             (items.resolution_note). Zamjena za thread dok je chat isključen. -->
+        <div v-if="item.resolution_note && isTerminal" class="steps-block q-mb-sm">
+          <div class="text-caption text-weight-medium q-mb-xs">
+            <q-icon
+              :name="item.stage === 'done' ? 'check_circle' : 'block'"
+              :color="item.stage === 'done' ? 'positive' : 'negative'"
+              size="14px"
+              class="q-mr-xs"
+            />{{
+              item.stage === 'done' ? $t('items.resolutionDone') : $t('items.resolutionRejected')
+            }}
+          </div>
+          <div class="text-body2 multiline-text">{{ item.resolution_note }}</div>
+        </div>
+
         <div v-if="item.screenshots?.length" class="row q-gutter-sm q-mb-sm">
           <ChatImage
             v-for="shot in item.screenshots"
@@ -172,9 +188,24 @@
             <q-icon name="task_alt" size="12px" />
             <span>{{ $t('items.acceptedBy') }}: {{ item.accepted_profile?.full_name }}</span>
           </template>
-          <template v-if="item.completed_at">
+          <!-- Tko je i kada zatvorio — dosad se vidio samo datum završetka. -->
+          <template v-if="item.stage === 'done' && item.completed_at">
             <q-icon name="check_circle" size="12px" color="positive" />
-            <span>{{ formatDate.smart(item.completed_at) }}</span>
+            <span>
+              <template v-if="item.completed_profile">
+                {{ $t('items.completedBy') }}: {{ item.completed_profile.full_name }} ·
+              </template>
+              {{ formatDate.smart(item.completed_at) }}
+            </span>
+          </template>
+          <template v-if="item.stage === 'rejected' && item.rejected_at">
+            <q-icon name="block" size="12px" color="negative" />
+            <span>
+              <template v-if="item.rejected_profile">
+                {{ $t('items.rejectedBy') }}: {{ item.rejected_profile.full_name }} ·
+              </template>
+              {{ formatDate.smart(item.rejected_at) }}
+            </span>
           </template>
         </div>
 
@@ -197,7 +228,7 @@
             size="sm"
             color="warning"
             :label="$t('items.reject')"
-            @click="itemsStore.reject(item.id)"
+            @click="closeWithNote('rejected')"
           />
           <q-btn
             v-if="isTerminal"
@@ -238,6 +269,7 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
 import { useItemsStore } from 'src/stores/items'
 import { useOrgsStore } from 'src/stores/orgs'
 import { useAuthStore } from 'src/stores/auth'
@@ -261,6 +293,7 @@ const props = defineProps({
 defineEmits(['edit', 'delete', 'open-thread'])
 
 const { t } = useI18n()
+const $q = useQuasar()
 const itemsStore = useItemsStore()
 const orgsStore = useOrgsStore()
 const authStore = useAuthStore()
@@ -349,11 +382,26 @@ const platformIcon = computed(
 // Prijelazi kroz store da by/at stupci ostanu ispravni — običan update ih ne bi popunio.
 function onStage(next) {
   if (next === props.item.stage) return
-  if (next === 'done') return itemsStore.markDone(props.item.id)
-  if (next === 'rejected') return itemsStore.reject(props.item.id)
+  if (next === 'done' || next === 'rejected') return closeWithNote(next)
   if (next === 'accepted' && !ACTIVE.includes(props.item.stage))
     return itemsStore.accept(props.item.id)
   return itemsStore.updateItem(props.item.id, { stage: next })
+}
+
+// Zatvaranje stavke uz neobaveznu bilješku "kako / zašto" (resolution_note).
+// Odustani = stavka ostaje kakva je; prazno polje = zatvori bez bilješke.
+function closeWithNote(next) {
+  const done = next === 'done'
+  $q.dialog({
+    title: done ? t('items.resolutionDoneTitle') : t('items.resolutionRejectedTitle'),
+    message: t('items.resolutionHint'),
+    prompt: { model: '', type: 'textarea', counter: true, maxlength: 1000 },
+    ok: { label: done ? t('tbi.markDone') : t('items.reject') },
+    cancel: t('common.cancel'),
+  }).onOk((note) => {
+    if (done) itemsStore.markDone(props.item.id, note)
+    else itemsStore.reject(props.item.id, note)
+  })
 }
 
 async function onOpen() {

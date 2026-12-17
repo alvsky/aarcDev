@@ -87,6 +87,8 @@ export const useItemsStore = defineStore('items', {
             ...data.map((i) => i.created_by),
             ...data.map((i) => i.assignee_id),
             ...data.map((i) => i.accepted_by),
+            ...data.map((i) => i.completed_by),
+            ...data.map((i) => i.rejected_by),
           ].filter(Boolean),
         ),
       ]
@@ -127,6 +129,8 @@ export const useItemsStore = defineStore('items', {
           profiles: profileById.get(i.created_by) ?? null,
           assignee: profileById.get(i.assignee_id) ?? null,
           accepted_profile: profileById.get(i.accepted_by) ?? null,
+          completed_profile: profileById.get(i.completed_by) ?? null,
+          rejected_profile: profileById.get(i.rejected_by) ?? null,
           message_count: countById.get(i.id) ?? 0,
           screenshots: screenshotsByItem.get(i.id) ?? [],
           watching: !!st?.watching_at,
@@ -178,12 +182,14 @@ export const useItemsStore = defineStore('items', {
       return data.id
     },
 
-    async updateItem(id, updates) {
+    // localOnly: klijentski spojena polja (npr. completed_profile) koja idu
+    // samo u lokalnu kopiju, nikad u UPDATE (takvih stupaca u bazi nema).
+    async updateItem(id, updates, localOnly = {}) {
       // Optimistično: promjena faze ili prioriteta mora izgledati trenutna,
       // realtime UPDATE stigne kasnije i samo potvrdi isto stanje.
       const idx = this.items.findIndex((i) => i.id === id)
       const previous = idx !== -1 ? { ...this.items[idx] } : null
-      if (idx !== -1) this.items[idx] = { ...this.items[idx], ...updates }
+      if (idx !== -1) this.items[idx] = { ...this.items[idx], ...updates, ...localOnly }
 
       const { error } = await supabase.from('items').update(updates).eq('id', id)
       if (error) {
@@ -268,13 +274,19 @@ export const useItemsStore = defineStore('items', {
       })
     },
 
-    async reject(id) {
+    // note: neobavezna bilješka "zašto je odbijeno" (items.resolution_note).
+    async reject(id, note = null) {
       const auth = useAuthStore()
-      await this.updateItem(id, {
-        stage: 'rejected',
-        rejected_by: auth.user.id,
-        rejected_at: new Date().toISOString(),
-      })
+      await this.updateItem(
+        id,
+        {
+          stage: 'rejected',
+          rejected_by: auth.user.id,
+          rejected_at: new Date().toISOString(),
+          resolution_note: note?.trim() || null,
+        },
+        { rejected_profile: auth.profile ?? null },
+      )
     },
 
     // Vraćanje u razmatranje — nasljednik demotea, ali bez gubitka poruka.
@@ -287,16 +299,23 @@ export const useItemsStore = defineStore('items', {
         rejected_at: null,
         completed_by: null,
         completed_at: null,
+        resolution_note: null,
       })
     },
 
-    async markDone(id) {
+    // note: neobavezna bilješka "kako je riješeno" (items.resolution_note).
+    async markDone(id, note = null) {
       const auth = useAuthStore()
-      await this.updateItem(id, {
-        stage: 'done',
-        completed_by: auth.user.id,
-        completed_at: new Date().toISOString(),
-      })
+      await this.updateItem(
+        id,
+        {
+          stage: 'done',
+          completed_by: auth.user.id,
+          completed_at: new Date().toISOString(),
+          resolution_note: note?.trim() || null,
+        },
+        { completed_profile: auth.profile ?? null },
+      )
     },
 
     async markUndone(id) {
@@ -306,6 +325,7 @@ export const useItemsStore = defineStore('items', {
         stage: item?.accepted_at ? 'accepted' : 'new',
         completed_by: null,
         completed_at: null,
+        resolution_note: null,
       })
     },
 
@@ -359,6 +379,27 @@ export const useItemsStore = defineStore('items', {
       }
     },
 
+    // Realtime UPDATE nosi samo completed_by/rejected_by, ne ime — kad je
+    // stavku zatvorio netko drugi, dohvati njegov profil (invarijanta 1).
+    async fillTransitionProfiles(id) {
+      const pairs = [
+        ['completed_by', 'completed_profile'],
+        ['rejected_by', 'rejected_profile'],
+      ]
+      for (const [col, field] of pairs) {
+        const item = this.items.find((i) => i.id === id)
+        if (!item?.[col]) continue
+        if (item[field]?.id === item[col]) continue
+        const { data } = await supabase
+          .from('profiles')
+          .select('id, full_name, avatar_url')
+          .eq('id', item[col])
+          .maybeSingle()
+        const fresh = this.items.find((i) => i.id === id)
+        if (fresh && fresh[col] === data?.id) fresh[field] = data
+      }
+    },
+
     handleIncoming({ event, payload }) {
       // Realtime payload nema klijentski spojena polja (profiles, message_count,
       // is_new, watching) — spaja se sirovi red preko postojećeg.
@@ -371,6 +412,7 @@ export const useItemsStore = defineStore('items', {
         const idx = this.items.findIndex((i) => i.id === payload.new.id)
         if (idx !== -1) {
           this.items[idx] = { ...this.items[idx], ...payload.new }
+          this.fillTransitionProfiles(payload.new.id)
         }
       }
       if (event === 'DELETE') {
