@@ -115,10 +115,10 @@ const projectId = route.params.id
 // (ne push) da svaki dodir taba ne buši povijest natrag-gumba.
 const tab = computed({
   // Dok je chat isključen (src/utils/features.js), i zadani tab i svaki link na
-  // chat (stari push, pretraga) završavaju na Idejama.
+  // chat (stari push, pretraga) završavaju na TODO (tbi) ploči.
   get: () => {
-    const t = route.params.tab || (CHAT_ENABLED ? 'chat' : 'ideas')
-    return !CHAT_ENABLED && t === 'chat' ? 'ideas' : t
+    const t = route.params.tab || (CHAT_ENABLED ? 'chat' : 'tbi')
+    return !CHAT_ENABLED && t === 'chat' ? 'tbi' : t
   },
   set: (newTab) => {
     if (newTab === tab.value) return
