@@ -11,7 +11,8 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ## v1.0 (build 64) — 2026-12-13
 
-- Chat je privremeno isključen: kartica "Chat" i razgovori uz ideje, bugove i zadatke trenutno se ne mogu otvoriti. Poruke nisu obrisane i vratit će se kad se chat ponovno uključi.
+- Chat projekta je privremeno isključen: kartica "Chat" se trenutno ne prikazuje. Poruke nisu obrisane i vratit će se kad se chat ponovno uključi. Razgovori uz ideje, bugove i zadatke rade normalno.
+- Na zatvorenim idejama, bugovima i zadacima sad se vidi tko ih je riješio ili odbio i kada, a pri zatvaranju se može upisati kratka bilješka "kako je riješeno" ili "zašto je odbijeno".
 
 ---
 
