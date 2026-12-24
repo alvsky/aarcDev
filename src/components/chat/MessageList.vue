@@ -717,8 +717,17 @@ watch(
   },
 )
 
-onMounted(() => {
+// Thread koji je već u storeu (prije otvaran, ili iz keša na uređaju) ima
+// poruke od prvog trenutka — watch na broj poruka se tada nikad ne okine, pa
+// lista ostane na vrhu. Kanale je to dosad pokrivao ChatPage (sam zove
+// scrollToBottom), threadove nitko (2026-12-24).
+onMounted(async () => {
   initialLoad.value = true
+  await nextTick()
+  if (props.messages.length > 0) {
+    initialLoad.value = false
+    await scrollToBottom('instant')
+  }
 })
 
 onActivated(async () => {

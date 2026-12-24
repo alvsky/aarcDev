@@ -23,8 +23,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import ChatPanel from './ChatPanel.vue'
+import { useChatStore } from 'src/stores/chat'
+import { useNetwork } from 'src/composables/useNetwork'
+import { useAppResume } from 'src/composables/useAppResume'
 
 const props = defineProps({
   modelValue: { type: Boolean, required: true },
@@ -40,6 +43,27 @@ const panelRef = ref(null)
 const open = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
+})
+
+// Isto što ChatPage radi za kanale: realtime veza zna pasti dok je app u
+// pozadini ili mreža nakratko nestane, a jedini put kojim poruka ulazi u
+// thread je realtime INSERT (invarijanta 2). Bez ovoga otvoreni thread ne bi
+// pokazao ništa što je stiglo u međuvremenu, dok se ne zatvori i otvori.
+const chatStore = useChatStore()
+const { onReconnect } = useNetwork()
+const { onResume } = useAppResume()
+
+async function refreshOpenThread() {
+  if (!props.modelValue || !props.itemId) return
+  await chatStore.fetchMessages({ projectId: props.projectId, itemId: props.itemId })
+  panelRef.value?.scrollToBottom()
+}
+
+const offReconnect = onReconnect(refreshOpenThread)
+const offResume = onResume(refreshOpenThread)
+onUnmounted(() => {
+  offReconnect()
+  offResume()
 })
 
 function onHide() {
