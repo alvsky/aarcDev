@@ -1,6 +1,6 @@
 <template>
   <div class="message-list-wrapper">
-    <div ref="listEl" class="message-list q-pa-sm">
+    <div ref="listEl" class="message-list q-pa-sm" @scroll.passive="onListScroll">
       <!-- I4: skeleton dok se prvi put puni keš za ovaj thread, ne na svaki refetch. -->
       <div v-if="loading && !messages.length" class="q-pa-sm">
         <div v-for="n in 3" :key="n" class="msg-row q-mb-sm" :class="{ 'msg-own': n === 2 }">
@@ -403,6 +403,7 @@ const stopScreenshotWatch = onScreenshotTaken(() => {
 })
 // Odlazak s ekrana dok je poruka otvorena ne smije ostaviti zaštitu upaljenu.
 onBeforeUnmount(() => {
+  listEl.value?.removeEventListener('load', onMediaLoad, true)
   stopScreenshotWatch()
   if (revealDialog.value) setProtected(false)
 })
@@ -695,8 +696,29 @@ async function saveEdit(id) {
   cancelEdit()
 }
 
+// "Zalijepljeno za dno": dok je korisnik na dnu, lista tamo i ostaje — i kad
+// se slike učitaju naknadno (ChatImage: skeleton 140px → slika do 200px, tek
+// nakon što stigne potpisani URL). Bez ovoga je skrol na dno pogađao visinu
+// PRIJE slika, pa je chat ostajao iznad zadnje poruke (2026-12-24). Čim
+// korisnik sam skrola gore, lijepljenje se gasi.
+const stickToBottom = ref(true)
+const STICK_THRESHOLD_PX = 80
+
+function onListScroll() {
+  const el = listEl.value
+  if (!el) return
+  stickToBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD_PX
+}
+
+// 'load' slika ne bubbla, ali se hvata u capture fazi na cijeloj listi.
+function onMediaLoad() {
+  const el = listEl.value
+  if (el && stickToBottom.value) el.scrollTop = el.scrollHeight
+}
+
 const scrollToBottom = async (behavior = 'instant') => {
   await nextTick()
+  stickToBottom.value = true
   if (bottomEl.value) {
     bottomEl.value.scrollIntoView({ behavior })
     emit('scrolled-to-bottom')
@@ -722,6 +744,7 @@ watch(
 // lista ostane na vrhu. Kanale je to dosad pokrivao ChatPage (sam zove
 // scrollToBottom), threadove nitko (2026-12-24).
 onMounted(async () => {
+  listEl.value?.addEventListener('load', onMediaLoad, true)
   initialLoad.value = true
   await nextTick()
   if (props.messages.length > 0) {
