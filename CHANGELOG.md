@@ -9,6 +9,12 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
+## v1.0 (build 67) — 2026-12-24
+
+- Chat sad ostaje na zadnjoj poruci i kad se u razgovoru naknadno učitaju slike.
+
+---
+
 ## v1.0 (build 66) — 2026-12-24
 
 - Popravljeno osvježavanje chatova: razgovori uz ideje, bugove i zadatke sad se otvaraju na zadnjoj poruci i osvježavaju se nakon povratka u aplikaciju.
