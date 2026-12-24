@@ -9,7 +9,7 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
-## v1.0 (build 64) — 2026-12-24
+## v1.0 (build 66) — 2026-12-24
 
 - Chat projekta je privremeno isključen: kartica "Chat" se trenutno ne prikazuje. Poruke nisu obrisane i vratit će se kad se chat ponovno uključi. Razgovori uz ideje, bugove i zadatke rade normalno.
 - Projekt se sad otvara na TODO ploči.
