@@ -111,11 +111,12 @@ Also in `extendViteConf`: the `src` → `/src` alias — imports use `src/...` p
 
 ## Stavke iz drugih repozitorija (Claude Code)
 
-`scripts/aarc-items.mjs` čita stavke projekta i mijenja im fazu (`--help` za naredbe). Skill je
-`scripts/aarc-skill/`, povezan u `~/.claude/skills/aarc`. Prijavljuje se računom "Claude" s anon
-ključem (RLS vrijedi); podaci za prijavu su u `~/.config/aarc/credentials.json`, a `.aarc.json` u
-korijenu drugog repozitorija određuje projekt. `stageUpdate` u skripti prati akcije faza u
-`src/stores/items.js`.
+`scripts/aarc-items.mjs` (`--help` za naredbe) samo čita stavke, preko Edge Functiona
+`items-feed`. Nema korisničkog računa: ključ i popis dopuštenih projekata su u
+`~/.config/aarc/items.env`, a iste vrijednosti moraju biti u Supabase secrets
+(`supabase secrets set --env-file ~/.config/aarc/items.env`, deploy:
+`supabase functions deploy items-feed`). `.aarc.json` u korijenu drugog repozitorija određuje
+projekt. Skill je `scripts/aarc-skill/`, povezan u `~/.claude/skills/aarc`.
 
 ## Conventions
 

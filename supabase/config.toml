@@ -47,3 +47,8 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/send-invitation/deno.json"
 entrypoint = "./functions/send-invitation/index.ts"
+
+[functions.items-feed]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/items-feed/index.ts"
