@@ -9,6 +9,12 @@ svakim isporučenim buildom). Android `versionCode`/`versionName` i
 
 ---
 
+## v1.0 (build 68) — 2026-12-26
+
+- Slike poslane odjednom sad stižu kao jedna poruka, jedna do druge, s jednom obavijesti i jednom nepročitanom.
+
+---
+
 ## v1.0 (build 67) — 2026-12-24
 
 - Chat sad ostaje na zadnjoj poruci i kad se u razgovoru naknadno učitaju slike.
