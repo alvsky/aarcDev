@@ -1,8 +1,20 @@
 <template>
   <div>
-    <q-skeleton v-if="loading" type="rect" width="220px" height="140px" />
+    <q-skeleton
+      v-if="loading"
+      type="rect"
+      :width="thumb ? '110px' : '220px'"
+      :height="thumb ? '110px' : '140px'"
+    />
 
-    <img v-else-if="imgSrc" :src="imgSrc" :alt="alt" class="chat-img" @click="lightbox = true" />
+    <img
+      v-else-if="imgSrc"
+      :src="imgSrc"
+      :alt="alt"
+      class="chat-img"
+      :class="{ 'chat-img-thumb': thumb }"
+      @click="lightbox = true"
+    />
 
     <div v-else class="text-caption text-grey-5">[slika nedostupna]</div>
 
@@ -33,6 +45,8 @@ import { getCachedImageUrl, cacheImage } from 'src/utils/imageCache'
 const props = defineProps({
   path: { type: String, required: true },
   alt: { type: String, default: 'Screenshot' },
+  // Mali kvadrat za više slika u istoj poruci.
+  thumb: { type: Boolean, default: false },
 })
 
 const { getSignedUrl } = useImageUpload()
@@ -86,6 +100,12 @@ onUnmounted(() => {
   cursor: zoom-in;
   border: 1px solid rgba(0, 0, 0, 0.08);
   display: block;
+}
+
+.chat-img-thumb {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
 }
 
 .lightbox-wrap {

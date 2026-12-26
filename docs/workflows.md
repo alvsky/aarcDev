@@ -118,3 +118,10 @@ subscribe:
 
 All channels are removed on unmount. Note the realtime payloads lack the client-side merged
 fields (`profiles`, `message_count`, `is_new`) — `handleIncoming` merges raw rows in.
+
+## Više slika u jednoj poruci
+
+Svaka slika je i dalje zaseban redak u `messages`. Druga i sljedeće iz istog slanja nose
+`album_continuation = true`: prikazuju se u prvom mjehuriću (`src/utils/albums.js`), ne broje se
+kao nepročitane (`_unread_rows`, `item_message_counts`) i ne šalju push. Nestajuće slike se ne
+grupiraju.

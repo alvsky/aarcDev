@@ -189,6 +189,7 @@ export const useChatStore = defineStore('chat', {
         attachmentName = null,
         replyToId = null,
         destroyAfterRead = false,
+        albumContinuation = false,
       } = payload
       const auth = useAuthStore()
 
@@ -209,6 +210,8 @@ export const useChatStore = defineStore('chat', {
         attachment_name: attachmentName,
         reply_to_id: replyToId,
         destroy_after_read: destroyAfterRead,
+        // Samo kad je true: ostale poruke ne ovise o novom stupcu.
+        ...(albumContinuation && { album_continuation: true }),
       })
       if (error) {
         // Mrežni pad usred slanja → u outbox; Postgres greške se bacaju kao i dosad

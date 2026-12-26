@@ -266,6 +266,11 @@ serve(async (req) => {
     const record = payload.record
     if (!record) return new Response('no record', { status: 200 })
 
+    // Slike poslane odjednom su jedna poruka: push šalje samo prva.
+    if (payload.table === 'messages' && record.album_continuation) {
+      return new Response('album continuation', { status: 200 })
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!

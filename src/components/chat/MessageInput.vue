@@ -316,6 +316,9 @@ async function send() {
           attachmentName: uploaded.name,
           replyToId: isFirst ? (props.replyTo?.id ?? null) : null,
           destroyAfterRead: flag,
+          // Druga i sljedeće slike pripadaju prvoj poruci. Nestajuće se ne
+          // grupiraju — svaka se otkriva zasebno.
+          albumContinuation: !isFirst && !flag,
         })
         if (isFirst) {
           // Titl/reply su potrošeni uz prvu — retry poslije eventualnog pada

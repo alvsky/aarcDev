@@ -123,8 +123,26 @@
                   </div>
                   <div v-if="item.body" class="msg-body" v-html="linkifyHtml(item.body)" />
 
+                  <!-- Više slika: svaka zadržava svoj izbornik akcija, pa
+                       .stop da dodir ne otvori izbornik prve. -->
+                  <div v-if="item.album.length > 1" class="album-grid q-mt-xs">
+                    <div
+                      v-for="image in item.album"
+                      :key="image.id"
+                      :ref="(el) => image.id !== item.id && setMsgRef(image.id, el)"
+                      :class="{ 'album-highlight': highlightedId === image.id }"
+                      @contextmenu.prevent.stop="openActions(image, $event)"
+                      @touchstart.stop="startLongPress(image, $event)"
+                    >
+                      <ChatImage
+                        :path="image.attachment_url"
+                        :alt="image.attachment_name || $t('chat.imageAlt')"
+                        thumb
+                      />
+                    </div>
+                  </div>
                   <ChatImage
-                    v-if="item.attachment_url"
+                    v-else-if="item.attachment_url"
                     :path="item.attachment_url"
                     :alt="item.attachment_name || $t('chat.imageAlt')"
                     class="q-mt-xs"
@@ -133,21 +151,23 @@
               </div>
             </div>
             <!-- Reakcije -->
-            <div v-if="item.reactions?.length" class="row q-gutter-xs q-mt-xs">
-              <q-chip
-                v-for="(group, emoji) in groupedReactions(item.reactions)"
-                :key="emoji"
-                dense
-                clickable
-                :color="hasMyReaction(item.reactions, emoji) ? 'primary' : 'grey-3'"
-                :text-color="hasMyReaction(item.reactions, emoji) ? 'white' : 'dark'"
-                size="sm"
-                @click="$emit('react', item.id, emoji)"
-              >
-                {{ emoji }} {{ group.length }}
-                <q-tooltip>{{ group.map((r) => r.profiles?.full_name).join(', ') }}</q-tooltip>
-              </q-chip>
-            </div>
+            <template v-for="image in item.album" :key="image.id">
+              <div v-if="image.reactions?.length" class="row q-gutter-xs q-mt-xs">
+                <q-chip
+                  v-for="(group, emoji) in groupedReactions(image.reactions)"
+                  :key="emoji"
+                  dense
+                  clickable
+                  :color="hasMyReaction(image.reactions, emoji) ? 'primary' : 'grey-3'"
+                  :text-color="hasMyReaction(image.reactions, emoji) ? 'white' : 'dark'"
+                  size="sm"
+                  @click="$emit('react', image.id, emoji)"
+                >
+                  {{ emoji }} {{ group.length }}
+                  <q-tooltip>{{ group.map((r) => r.profiles?.full_name).join(', ') }}</q-tooltip>
+                </q-chip>
+              </div>
+            </template>
           </div>
         </div>
       </template>
@@ -370,6 +390,7 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { usePrivacyScreen } from 'src/composables/usePrivacyScreen'
 import ChatImage from './ChatImage.vue'
+import { continuesAlbum } from 'src/utils/albums'
 import UserAvatar from 'src/components/shared/UserAvatar.vue'
 
 const props = defineProps({
@@ -471,6 +492,13 @@ const messagesWithSeparators = computed(() => {
   for (const msg of props.messages) {
     const msgDate = new Date(msg.created_at)
     const msgDateKey = formatCroatianDate(msgDate)
+    // Slika iz istog slanja ide u prethodni mjehurić, ne u novi redak.
+    const last = result.at(-1)
+    if (msgDateKey === lastDate && continuesAlbum(last?.album?.at(-1), msg)) {
+      last.album.push(msg)
+      continue
+    }
+
     // Potrošena disappearing poruka ostaje u listi (v-show), ali ne otvara
     // separator — inače dan s njom kao jedinom porukom ostavi prazan datum.
     const visible = !(msg.destroy_after_read && isConsumed(msg))
@@ -486,7 +514,7 @@ const messagesWithSeparators = computed(() => {
       lastDate = msgDateKey
     }
 
-    result.push({ ...msg, type: 'message' })
+    result.push({ ...msg, type: 'message', album: [msg] })
   }
 
   return result
@@ -949,6 +977,17 @@ onActivated(async () => {
 
 .msg-pending {
   opacity: 0.55;
+}
+
+.album-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 338px;
+}
+
+.album-highlight {
+  animation: msg-highlight-flash 1.2s ease;
 }
 
 .actions-menu-anchor {
