@@ -16,6 +16,12 @@ Before making changes, always read:
 
 - AI_RULES.md
 
+## "show bugs"
+
+When the user writes `show bugs`, run `node scripts/aarc-items.mjs list` and show every
+unresolved item (all kinds, not only bugs) of the **aarc** project only — the one linked in
+`.aarc.json`. Just list them, numbered; the user decides which to solve.
+
 ## Detailed docs — read the relevant one before working in that area
 
 | Doc                     | Contents                                                                                           |

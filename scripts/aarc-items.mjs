@@ -13,14 +13,14 @@ const HELP = `aarc-items — stavke (bugovi, ideje, zadaci) iz aarca, samo čita
   setup <id-projekta>...       dopusti čitanje tih projekata (id je u adresi /project/<id>)
   link <id-projekta>           poveži trenutni repozitorij s projektom (.aarc.json)
   list [--kind bug|idea|task] [--all]
-                               otvorene stavke (--all: i testing, done, rejected)
+                               neriješene stavke (--all: i done, rejected)
   show <id>                    opis, koraci i screenshotovi jedne stavke
 
 <id> stavke može biti i samo početak id-a (kako ga ispisuje list).`
 
 const SECRETS = join(homedir(), '.config', 'aarc', 'items.env')
 const LINK_FILE = '.aarc.json'
-const HIDDEN = ['testing', 'done', 'rejected']
+const HIDDEN = ['done', 'rejected']
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 function fail(message) {
