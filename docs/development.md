@@ -109,6 +109,14 @@ Also in `extendViteConf`: the `src` → `/src` alias — imports use `src/...` p
   live updates. `useRealtime` now logs CHANNEL_ERROR instead of swallowing it.
   `messages` requires `REPLICA IDENTITY FULL` (already in schema) for DELETE payloads.
 
+## Stavke iz drugih repozitorija (Claude Code)
+
+`scripts/aarc-items.mjs` čita stavke projekta i mijenja im fazu (`--help` za naredbe). Skill je
+`scripts/aarc-skill/`, povezan u `~/.claude/skills/aarc`. Prijavljuje se računom "Claude" s anon
+ključem (RLS vrijedi); podaci za prijavu su u `~/.config/aarc/credentials.json`, a `.aarc.json` u
+korijenu drugog repozitorija određuje projekt. `stageUpdate` u skripti prati akcije faza u
+`src/stores/items.js`.
+
 ## Conventions
 
 - All Supabase access goes through Pinia stores; components never import the client directly
